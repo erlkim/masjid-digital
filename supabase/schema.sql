@@ -244,6 +244,29 @@ create table if not exists public.duty_schedules (
   updated_at timestamptz not null default now()
 );
 
+
+create table if not exists public.islamic_books (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text not null unique,
+  author text,
+  category text,
+  description text,
+  summary_id text,
+  source_label text,
+  license_note text,
+  teacher_note text,
+  language text,
+  level text,
+  cover_url text,
+  file_url text,
+  external_url text,
+  status text not null default 'published',
+  position int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.finance_reports (
   id uuid primary key default gen_random_uuid(),
   type text not null check (type in ('Pemasukan', 'Pengeluaran')),
@@ -347,6 +370,24 @@ set
   position_order = coalesce(position_order, position, 0),
   updated_at = now();
 
+
+alter table public.islamic_books add column if not exists author text;
+alter table public.islamic_books add column if not exists category text;
+alter table public.islamic_books add column if not exists description text;
+alter table public.islamic_books add column if not exists summary_id text;
+alter table public.islamic_books add column if not exists source_label text;
+alter table public.islamic_books add column if not exists license_note text;
+alter table public.islamic_books add column if not exists teacher_note text;
+alter table public.islamic_books add column if not exists language text;
+alter table public.islamic_books add column if not exists level text;
+alter table public.islamic_books add column if not exists cover_url text;
+alter table public.islamic_books add column if not exists file_url text;
+alter table public.islamic_books add column if not exists external_url text;
+alter table public.islamic_books add column if not exists status text not null default 'published';
+alter table public.islamic_books add column if not exists position int not null default 0;
+alter table public.islamic_books add column if not exists created_at timestamptz not null default now();
+alter table public.islamic_books add column if not exists updated_at timestamptz not null default now();
+
 -- =========================================================
 -- Indexes
 -- =========================================================
@@ -359,6 +400,8 @@ create index if not exists mosque_officials_sort_idx on public.mosque_officials(
 create index if not exists fasting_schedules_lookup_idx on public.fasting_schedules(type, hijri_year, province, city, ramadhan_day);
 create index if not exists mosque_programs_status_idx on public.mosque_programs(status, position, created_at);
 create index if not exists duty_schedules_status_date_idx on public.duty_schedules(status, schedule_date, created_at);
+create index if not exists islamic_books_slug_idx on public.islamic_books(slug);
+create index if not exists islamic_books_status_position_idx on public.islamic_books(status, position, created_at);
 
 -- =========================================================
 -- RLS security baseline
@@ -378,6 +421,7 @@ alter table public.donation_accounts enable row level security;
 alter table public.donation_confirmations enable row level security;
 alter table public.mosque_programs enable row level security;
 alter table public.duty_schedules enable row level security;
+alter table public.islamic_books enable row level security;
 alter table public.finance_reports enable row level security;
 alter table public.contact_messages enable row level security;
 alter table public.settings enable row level security;
@@ -424,6 +468,9 @@ create policy "public read active mosque_programs" on public.mosque_programs for
 drop policy if exists "public read active duty_schedules" on public.duty_schedules;
 create policy "public read active duty_schedules" on public.duty_schedules for select using (status = 'active');
 
+drop policy if exists "public read published islamic_books" on public.islamic_books;
+create policy "public read published islamic_books" on public.islamic_books for select using (status = 'published');
+
 drop policy if exists "public read finance_reports" on public.finance_reports;
 create policy "public read finance_reports" on public.finance_reports for select using (true);
 
@@ -432,4 +479,64 @@ create policy "public insert contact_messages" on public.contact_messages for in
 
 -- Server-side admin/API memakai SUPABASE_SERVICE_ROLE_KEY, sehingga bisa bypass RLS.
 -- Reload schema cache Supabase/PostgREST.
+notify pgrst, 'reload schema';
+
+-- =========================================================
+-- Isi Kitab Islam: bab, matan, terjemah, dan catatan kajian.
+-- Aman dijalankan berkali-kali.
+-- =========================================================
+
+create table if not exists public.islamic_book_sections (
+  id uuid primary key default gen_random_uuid(),
+  book_slug text not null,
+  title text not null,
+  slug text,
+  section_type text default 'Bab',
+  arabic text,
+  latin text,
+  translation text,
+  body text,
+  notes text,
+  position int not null default 0,
+  status text not null default 'published',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.islamic_book_sections add column if not exists book_slug text;
+alter table public.islamic_book_sections add column if not exists title text;
+alter table public.islamic_book_sections add column if not exists slug text;
+alter table public.islamic_book_sections add column if not exists section_type text default 'Bab';
+alter table public.islamic_book_sections add column if not exists arabic text;
+alter table public.islamic_book_sections add column if not exists latin text;
+alter table public.islamic_book_sections add column if not exists translation text;
+alter table public.islamic_book_sections add column if not exists body text;
+alter table public.islamic_book_sections add column if not exists notes text;
+alter table public.islamic_book_sections add column if not exists position int not null default 0;
+alter table public.islamic_book_sections add column if not exists status text not null default 'published';
+alter table public.islamic_book_sections add column if not exists created_at timestamptz not null default now();
+alter table public.islamic_book_sections add column if not exists updated_at timestamptz not null default now();
+
+create unique index if not exists islamic_book_sections_book_slug_slug_idx
+on public.islamic_book_sections(book_slug, slug)
+where slug is not null;
+
+create index if not exists islamic_book_sections_book_status_position_idx
+on public.islamic_book_sections(book_slug, status, position, created_at);
+
+alter table public.islamic_book_sections enable row level security;
+
+drop policy if exists "public read published islamic_book_sections" on public.islamic_book_sections;
+create policy "public read published islamic_book_sections"
+on public.islamic_book_sections
+for select
+using (status = 'published');
+
+drop policy if exists "service role manage islamic_book_sections" on public.islamic_book_sections;
+create policy "service role manage islamic_book_sections"
+on public.islamic_book_sections
+for all
+using (auth.role() = 'service_role')
+with check (auth.role() = 'service_role');
+
 notify pgrst, 'reload schema';

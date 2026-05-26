@@ -1,4 +1,4 @@
-import { CalendarClock, HandCoins, MapPin, Megaphone, Mic2, Moon, WalletCards } from 'lucide-react'
+import { BookHeart, CalendarClock, HandCoins, MapPin, Megaphone, Mic2, Moon, Search, WalletCards } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { ButtonLink } from '@/components/ui/button'
 import { financeSummary, getAnnouncements, getBanners, getEvents, getFastingSchedule, getFinanceReports, getMosqueProfile, getPrayerTimes } from '@/lib/public-data'
@@ -25,20 +25,21 @@ export default async function HomePage() {
     <div>
       <section className="relative overflow-hidden border-b-2 border-mosque-900 bg-mosque-100">
         <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-2 border-mosque-900 bg-gold" />
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1.15fr_.85fr] md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-5 md:grid-cols-[1.15fr_.85fr] md:py-16 lg:py-20">
           <div className="relative z-10">
             <span className="inline-flex rounded-full border-2 border-mosque-900 bg-white px-4 py-2 text-xs font-black uppercase tracking-wide shadow-[4px_4px_0_#052e16]">
               Website Resmi Masjid
             </span>
-            <h1 className="mt-6 text-4xl font-black leading-tight text-mosque-900 md:text-6xl">
+            <h1 className="mt-6 text-3xl font-black leading-tight text-mosque-900 sm:text-4xl md:text-6xl">
               {activeBanner?.title || mosque.name}
             </h1>
             <p className="mt-4 max-w-xl text-lg font-semibold text-mosque-900/80">
               {activeBanner?.description || `${mosque.tagline} Lihat jadwal sholat, kajian, pengumuman, donasi, dan laporan keuangan secara transparan.`}
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col flex-wrap gap-3 sm:flex-row">
               <ButtonLink href={activeBanner?.target_url || '/jadwal-sholat'} variant="primary">Lihat Info Utama</ButtonLink>
               <ButtonLink href="/jadwal-puasa" variant="secondary">Jadwal Puasa</ButtonLink>
+              <ButtonLink href="/doa" variant="outline">Doa Harian</ButtonLink>
               <ButtonLink href="/donasi" variant="outline">Donasi/Infaq</ButtonLink>
             </div>
             <div className="mt-8 flex items-center gap-2 text-sm font-bold text-mosque-900">
@@ -68,7 +69,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-5 px-4 py-10 md:grid-cols-4">
+      <section className="mx-auto grid max-w-6xl gap-5 px-4 py-8 sm:grid-cols-2 sm:px-5 md:grid-cols-3 xl:grid-cols-6">
         <Card>
           <Mic2 className="mb-4 text-mosque-700" />
           <h3 className="text-xl font-black">Kajian Aktif</h3>
@@ -80,6 +81,18 @@ export default async function HomePage() {
           <h3 className="text-xl font-black">Jadwal Puasa</h3>
           <p className="mt-2 text-sm font-semibold text-mosque-900/70">Imsak {firstFastingDay?.imsak || '-'} dan buka {firstFastingDay?.maghrib || '-'} untuk jadwal Ramadhan.</p>
           <ButtonLink href="/jadwal-puasa" variant="outline" className="mt-5 shadow-none">Lihat Puasa</ButtonLink>
+        </Card>
+        <Card>
+          <BookHeart className="mb-4 text-mosque-700" />
+          <h3 className="text-xl font-black">Doa Harian</h3>
+          <p className="mt-2 text-sm font-semibold text-mosque-900/70">Doa dan dzikir dengan Arab, latin, arti, serta sumber rujukan.</p>
+          <ButtonLink href="/doa" variant="outline" className="mt-5 shadow-none">Buka Doa</ButtonLink>
+        </Card>
+        <Card>
+          <Search className="mb-4 text-mosque-700" />
+          <h3 className="text-xl font-black">Cari Ayat & Doa</h3>
+          <p className="mt-2 text-sm font-semibold text-mosque-900/70">Cari ayat, tafsir, dan doa dengan bahasa natural.</p>
+          <ButtonLink href="/cari" variant="outline" className="mt-5 shadow-none">Mulai Cari</ButtonLink>
         </Card>
         <Card>
           <HandCoins className="mb-4 text-mosque-700" />
@@ -95,7 +108,7 @@ export default async function HomePage() {
         </Card>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[1.1fr_.9fr]">
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-5 lg:grid-cols-[1.1fr_.9fr]">
         <div>
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-3xl font-black">Kajian & Kegiatan</h2>
@@ -134,7 +147,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-10">
         <Card className="bg-mosque-900 text-white">
           <div className="grid gap-6 md:grid-cols-3 md:items-center">
             <div className="md:col-span-2">

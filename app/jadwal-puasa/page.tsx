@@ -17,12 +17,12 @@ export default async function JadwalPuasaPage() {
   return (
     <div className="bg-mosque-50">
       <section className="border-b-2 border-mosque-900 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-[1.1fr_.9fr] md:py-14">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-5 md:grid-cols-[1.1fr_.9fr] md:py-14">
           <div>
             <span className="inline-flex rounded-full border-2 border-mosque-900 bg-gold px-4 py-2 text-xs font-black uppercase tracking-wide shadow-[4px_4px_0_#052e16]">
               Imsakiyah Ramadhan
             </span>
-            <h1 className="mt-6 text-4xl font-black leading-tight text-mosque-900 md:text-5xl">
+            <h1 className="mt-6 text-3xl font-black leading-tight text-mosque-900 sm:text-4xl md:text-5xl">
               Jadwal Puasa Masjid
             </h1>
             <p className="mt-4 max-w-2xl text-base font-semibold text-mosque-900/75">
@@ -58,16 +58,16 @@ export default async function JadwalPuasaPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-10">
         <div className="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <p className="text-sm font-black uppercase text-mosque-700">{fasting.meta.hijriYear} / {fasting.meta.gregorianYear}</p>
             <h2 className="text-3xl font-black text-mosque-900">Jadwal Imsakiyah Ramadhan</h2>
-            <p className="mt-2 text-sm font-semibold text-mosque-900/70">{fasting.meta.note}</p>
+            <p className="mt-2 text-sm font-semibold text-mosque-900/70">Wilayah: {fasting.meta.province} — {fasting.meta.city}</p>
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-3xl border-2 border-mosque-900 bg-white shadow-brutal">
+        <div className="responsive-table-wrap">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="bg-mosque-900 text-white">
               <tr>

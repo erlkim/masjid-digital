@@ -7,7 +7,7 @@ import { mosque } from '@/data/site'
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://masjid-digital-six.vercel.app').replace(/\/$/, '')
 const title = `${mosque.name} | Website Resmi Masjid Kab. Blitar`
-const description = `${mosque.tagline} Informasi jadwal sholat, jadwal puasa, kajian, donasi, laporan keuangan, dan kegiatan masjid di Kab. Blitar, Jawa Timur.`
+const description = `${mosque.tagline} Informasi jadwal sholat, jadwal puasa, kajian, kitab Islam, donasi, laporan keuangan, dan kegiatan masjid di Kab. Blitar, Jawa Timur.`
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -31,6 +31,8 @@ export const metadata: Metadata = {
     'Jadwal sholat Blitar',
     'Jadwal puasa Blitar',
     'Kajian masjid',
+    'Kitab Islam',
+    'Perpustakaan masjid',
     'Donasi masjid',
   ],
   authors: [{ name: 'DKM Masjid Nurussuhudin' }],
@@ -73,8 +75,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id">
       <body>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-2xl focus:border-2 focus:border-mosque-900 focus:bg-gold focus:px-4 focus:py-3 focus:font-black focus:text-mosque-950">Lewati ke konten</a>
         <Navbar />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
         <BottomNav />
       </body>

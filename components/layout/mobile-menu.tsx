@@ -27,7 +27,7 @@ export function MobileMenu({ links }: { links: readonly NavbarLink[] }) {
   }, [open])
 
   return (
-    <div className="md:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         className="rounded-xl border-2 border-mosque-900 bg-white p-2 text-mosque-900 shadow-[3px_3px_0_#052e16] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
@@ -42,9 +42,9 @@ export function MobileMenu({ links }: { links: readonly NavbarLink[] }) {
       {open ? (
         <div
           id="mobile-header-menu"
-          className="absolute inset-x-0 top-full border-b-2 border-mosque-900 bg-white px-4 pb-4 shadow-[0_10px_0_rgba(5,46,22,0.16)]"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-72px)] overflow-y-auto border-b-2 border-mosque-900 bg-white px-4 pb-5 shadow-[0_10px_0_rgba(5,46,22,0.16)]"
         >
-          <div className="mx-auto grid max-w-6xl gap-2 pt-2">
+          <div className="mx-auto grid max-w-7xl gap-2 pt-2 sm:grid-cols-2">
             {links.map(([label, href]) => {
               const active = pathname === href
 

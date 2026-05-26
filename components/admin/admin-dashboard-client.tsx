@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarClock, HandCoins, ImageIcon, Megaphone, Moon, Newspaper, RefreshCcw, Settings, UploadCloud, UsersRound, WalletCards } from 'lucide-react'
+import { CalendarClock, HandCoins, BookOpen, ImageIcon, Megaphone, Moon, Newspaper, RefreshCcw, Settings, UploadCloud, UsersRound, WalletCards } from 'lucide-react'
 import { AdminAuthGuard, AdminLogoutButton, getStoredAdminToken } from '@/components/admin/admin-auth'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -35,6 +35,7 @@ type DashboardState = {
   programs: ApiResponse | null
   duties: ApiResponse | null
   confirmations: ApiResponse | null
+  books: ApiResponse | null
 }
 
 const modules = [
@@ -45,6 +46,8 @@ const modules = [
   { title: 'Jadwal Petugas', desc: 'Kelola imam, khatib, muadzin, dan bilal.', icon: CalendarClock, href: '/admin/jadwal-petugas' },
   { title: 'Pengurus Masjid', desc: 'Kelola nama, jabatan, kontak, dan foto pengurus.', icon: UsersRound, href: '/admin/pengurus' },
   { title: 'Pengumuman', desc: 'Kelola informasi resmi dari DKM.', icon: Megaphone, href: '/admin/pengumuman' },
+  { title: 'Kitab Islam', desc: 'Kelola daftar kitab, kategori, link baca, dan file PDF.', icon: BookOpen, href: '/admin/kitab' },
+  { title: 'Isi Kitab', desc: 'Kelola bab, matan, terjemah, dan catatan kajian kitab.', icon: BookOpen, href: '/admin/kitab/isi' },
   { title: 'Donasi', desc: 'Kelola rekening, QRIS, dan kategori infaq.', icon: HandCoins, href: '/admin/donasi' },
   { title: 'Konfirmasi Donasi', desc: 'Verifikasi donasi dan bukti transfer dari jamaah.', icon: HandCoins, href: '/admin/konfirmasi-donasi' },
   { title: 'Program Masjid', desc: 'Kelola program sosial, pendidikan, pembangunan, dan layanan umat.', icon: WalletCards, href: '/admin/program' },
@@ -68,6 +71,7 @@ const endpoints: Record<keyof DashboardState, string> = {
   programs: '/api/programs',
   duties: '/api/duty-schedules',
   confirmations: '/api/donation-confirmations',
+  books: '/api/islamic-books',
 }
 
 function rowsFrom(value: unknown) {
@@ -96,6 +100,7 @@ export function AdminDashboardClient() {
     programs: null,
     duties: null,
     confirmations: null,
+    books: null,
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -147,6 +152,7 @@ export function AdminDashboardClient() {
       programs: rowsFrom(data.programs?.data).length,
       duties: rowsFrom(data.duties?.data).length,
       confirmations: rowsFrom(data.confirmations?.data).length,
+      books: rowsFrom(data.books?.data).length,
       income,
       expense,
       balance: income - expense,
@@ -182,6 +188,7 @@ export function AdminDashboardClient() {
           <Card className="bg-white"><p className="font-black text-mosque-700">Kajian</p><p className="mt-2 text-4xl font-black">{stats.events}</p></Card>
           <Card className="bg-white"><p className="font-black text-mosque-700">Pengumuman</p><p className="mt-2 text-4xl font-black">{stats.announcements}</p></Card>
           <Card className="bg-white"><p className="font-black text-mosque-700">Artikel</p><p className="mt-2 text-4xl font-black">{stats.articles}</p></Card>
+          <Card className="bg-white"><p className="font-black text-mosque-700">Kitab</p><p className="mt-2 text-4xl font-black">{stats.books}</p></Card>
           <Card className="bg-white"><p className="font-black text-mosque-700">Jadwal Puasa</p><p className="mt-2 text-4xl font-black">{stats.fasting}</p></Card>
           <Card className="bg-white"><p className="font-black text-mosque-700">Pengurus</p><p className="mt-2 text-4xl font-black">{stats.officials}</p></Card>
           <Card className="bg-white"><p className="font-black text-mosque-700">Banner</p><p className="mt-2 text-4xl font-black">{stats.banners}</p></Card>

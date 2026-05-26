@@ -24,3 +24,91 @@ body {
   background: #f8c537;
   color: #052e16;
 }
+
+
+@layer base {
+  body {
+    min-width: 320px;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    min-height: 70vh;
+  }
+
+  a, button, input, textarea, select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img, iframe, video, svg {
+    max-width: 100%;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  [dir='rtl'] {
+    font-feature-settings: 'kern';
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 767px) {
+    body {
+      padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    }
+
+    h1, h2, h3, p, a, span, li, td, th {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto max-w-6xl px-4 py-8 sm:py-10;
+  }
+
+  .page-title {
+    @apply text-3xl font-black leading-tight text-mosque-900 sm:text-4xl md:text-5xl;
+  }
+
+  .section-title {
+    @apply text-2xl font-black leading-tight text-mosque-900 sm:text-3xl;
+  }
+
+  .responsive-table-wrap {
+    @apply overflow-x-auto rounded-3xl border-2 border-mosque-900 bg-white shadow-[4px_4px_0_#052e16] sm:shadow-brutal;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .arabic-reader {
+    @apply rounded-3xl border-2 border-mosque-900 bg-mosque-50 p-4 text-right font-serif text-2xl font-bold leading-[2.15] text-mosque-900 sm:p-5 sm:text-3xl sm:leading-[2.35];
+  }
+
+  .mobile-safe-bottom {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  header,
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    padding-bottom: 0 !important;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+}

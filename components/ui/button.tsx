@@ -12,7 +12,7 @@ const buttonStyles: Record<ButtonVariant, string> = {
 }
 
 const baseButtonClass =
-  'inline-flex items-center justify-center rounded-2xl border-2 px-5 py-3 text-sm font-black shadow-brutal transition disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0'
+  'inline-flex min-h-11 w-full items-center justify-center rounded-2xl border-2 px-4 py-3 text-center text-sm font-black shadow-[4px_4px_0_#052e16] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto sm:px-5 sm:shadow-brutal'
 
 export function ButtonLink({
   href,

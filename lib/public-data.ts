@@ -1,5 +1,6 @@
-import { announcements as fallbackAnnouncements, articles as fallbackArticles, banners as fallbackBanners, dutySchedules as fallbackDutySchedules, events as fallbackEvents, financeReports as fallbackFinanceReports, gallery as fallbackGallery, mosque as fallbackMosque, mosquePrograms as fallbackPrograms, officials as fallbackOfficials, prayerTimes as fallbackPrayerTimes } from '@/data/site'
+import { announcements as fallbackAnnouncements, articles as fallbackArticles, banners as fallbackBanners, dutySchedules as fallbackDutySchedules, events as fallbackEvents, financeReports as fallbackFinanceReports, gallery as fallbackGallery, islamicBooks as fallbackIslamicBooks, mosque as fallbackMosque, mosquePrograms as fallbackPrograms, officials as fallbackOfficials, prayerTimes as fallbackPrayerTimes } from '@/data/site'
 import { fastingMeta, ramadhanSchedule, sunnahFasts } from '@/data/fasting'
+import { getFallbackKitabSections, type KitabSection } from '@/data/kitab-contents'
 import { canUseSupabaseAdmin, createSupabaseAdmin } from '@/lib/supabase'
 
 export type PublicMosque = typeof fallbackMosque & {
@@ -122,6 +123,42 @@ export type PublicDutySchedule = {
   bilal?: string
   location?: string
   notes?: string
+  status?: string
+}
+
+
+export type PublicIslamicBook = {
+  id?: string
+  title: string
+  slug: string
+  author?: string
+  category?: string
+  description?: string
+  summary_id?: string
+  source_label?: string
+  license_note?: string
+  teacher_note?: string
+  language?: string
+  level?: string
+  cover_url?: string
+  file_url?: string
+  external_url?: string
+  status?: string
+  position?: number
+}
+
+export type PublicIslamicBookSection = KitabSection & {
+  id?: string
+  book_slug: string
+  title: string
+  slug?: string
+  section_type?: string
+  arabic?: string
+  latin?: string
+  translation?: string
+  body?: string
+  notes?: string
+  position?: number
   status?: string
 }
 
@@ -327,6 +364,55 @@ function normalizeDutySchedule(row: Record<string, unknown>): PublicDutySchedule
     notes: text(row.notes, ''),
     status: text(row.status, 'active'),
   }
+}
+
+
+function normalizeIslamicBook(row: Record<string, unknown>, index = 0): PublicIslamicBook {
+  return {
+    id: text(row.id, ''),
+    title: text(row.title, 'Kitab Islam'),
+    slug: text(row.slug, ''),
+    author: text(row.author, ''),
+    category: text(row.category, 'Kitab'),
+    description: text(row.description, ''),
+    summary_id: text(row.summary_id, ''),
+    source_label: text(row.source_label, ''),
+    license_note: text(row.license_note, ''),
+    teacher_note: text(row.teacher_note, ''),
+    language: text(row.language, ''),
+    level: text(row.level, ''),
+    cover_url: text(row.cover_url, ''),
+    file_url: text(row.file_url, ''),
+    external_url: text(row.external_url, ''),
+    status: text(row.status, 'published'),
+    position: numberValue(row.position, index + 1),
+  }
+}
+
+
+function normalizeIslamicBookSection(row: Record<string, unknown>, index = 0): PublicIslamicBookSection {
+  return {
+    id: text(row.id, ''),
+    book_slug: text(row.book_slug, ''),
+    title: text(row.title, 'Isi Kitab'),
+    slug: text(row.slug, ''),
+    section_type: text(row.section_type, 'Bab'),
+    arabic: text(row.arabic, ''),
+    latin: text(row.latin, ''),
+    translation: text(row.translation, ''),
+    body: text(row.body, ''),
+    notes: text(row.notes, ''),
+    position: numberValue(row.position, index + 1),
+    status: text(row.status, 'published'),
+  }
+}
+
+function fallbackIslamicBookSectionsNormalized(slug: string): PublicIslamicBookSection[] {
+  return getFallbackKitabSections(slug).map((item, index) => normalizeIslamicBookSection(item as unknown as Record<string, unknown>, index))
+}
+
+function fallbackIslamicBooksNormalized(): PublicIslamicBook[] {
+  return fallbackIslamicBooks.map((item, index) => normalizeIslamicBook(item as unknown as Record<string, unknown>, index))
 }
 
 function fallbackBannersNormalized(): PublicBanner[] {
@@ -653,6 +739,57 @@ export async function getDutySchedules(): Promise<PublicDutySchedule[]> {
 }
 
 
+export async function getIslamicBooks(): Promise<PublicIslamicBook[]> {
+  if (!canUseSupabaseAdmin()) return fallbackIslamicBooksNormalized()
+
+  const supabase = createSupabaseAdmin()
+  const { data, error } = await supabase
+    .from('islamic_books')
+    .select('*')
+    .eq('status', 'published')
+    .order('position', { ascending: true })
+    .order('created_at', { ascending: false })
+
+  if (error || !data?.length) return fallbackIslamicBooksNormalized()
+  return (data as Record<string, unknown>[]).map(normalizeIslamicBook)
+}
+
+export async function getIslamicBookBySlug(slug: string): Promise<PublicIslamicBook | null> {
+  if (canUseSupabaseAdmin()) {
+    const supabase = createSupabaseAdmin()
+    const { data, error } = await supabase
+      .from('islamic_books')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle()
+
+    if (!error && data) return normalizeIslamicBook(data as Record<string, unknown>)
+  }
+
+  return fallbackIslamicBooksNormalized().find((item) => item.slug === slug) || null
+}
+
+
+export async function getIslamicBookSections(slug: string): Promise<PublicIslamicBookSection[]> {
+  if (canUseSupabaseAdmin()) {
+    const supabase = createSupabaseAdmin()
+    const { data, error } = await supabase
+      .from('islamic_book_sections')
+      .select('*')
+      .eq('book_slug', slug)
+      .eq('status', 'published')
+      .order('position', { ascending: true })
+      .order('created_at', { ascending: true })
+
+    if (!error && data?.length) {
+      return (data as Record<string, unknown>[]).map(normalizeIslamicBookSection)
+    }
+  }
+
+  return fallbackIslamicBookSectionsNormalized(slug)
+}
+
+
 function getFastingDefaults() {
   return {
     province: process.env.FASTING_DEFAULT_PROVINCE || 'Jawa Timur',
@@ -699,10 +836,18 @@ function fallbackFastingData(source = 'fallback-local'): PublicFastingData {
   }
 }
 
+
+function timeoutSignal(ms = 8000) {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), ms)
+  return { signal: controller.signal, done: () => clearTimeout(timeout) }
+}
+
 async function getEquranPublicFasting(): Promise<PublicFastingData | null> {
   const defaults = getFastingDefaults()
 
   try {
+    const timeout = timeoutSignal(8000)
     const response = await fetch('https://equran.id/api/v2/imsakiyah', {
       method: 'POST',
       headers: {
@@ -715,7 +860,9 @@ async function getEquranPublicFasting(): Promise<PublicFastingData | null> {
       next: {
         revalidate: 86400,
       },
+      signal: timeout.signal,
     })
+    timeout.done()
 
     if (!response.ok) return null
 

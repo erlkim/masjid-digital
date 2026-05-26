@@ -277,4 +277,63 @@ where not exists (
   where ds.title = seed.title and ds.schedule_date = seed.schedule_date and ds.prayer_name = seed.prayer_name
 );
 
+-- =========================================================
+-- Kitab Islam / Perpustakaan Masjid
+-- Katalog kitab diganti menjadi koleksi PDF publik/wakaf dari Waqfeya/Archive.org.
+-- Kitab lama yang belum punya bacaan lengkap dihapus agar tidak membingungkan jamaah.
+-- =========================================================
+
+-- =========================================================
+-- Kitab Islam: PDF Arab publik/wakaf + ringkasan Bahasa Indonesia
+-- =========================================================
+delete from public.islamic_book_sections where book_slug in ('tafsir-jalalain', 'riyadhus-shalihin', 'arbain-nawawi', 'bulughul-maram', 'safinatun-najah', 'fathul-qarib', 'aqidatul-awam', 'talim-mutaallim', 'mawlid-al-barzanji');
+delete from public.islamic_books where slug in ('tafsir-jalalain', 'riyadhus-shalihin', 'arbain-nawawi', 'bulughul-maram', 'safinatun-najah', 'fathul-qarib', 'aqidatul-awam', 'talim-mutaallim', 'mawlid-al-barzanji');
+
+insert into public.islamic_books (
+  title,
+  slug,
+  author,
+  category,
+  description,
+  summary_id,
+  language,
+  level,
+  cover_url,
+  file_url,
+  external_url,
+  source_label,
+  license_note,
+  teacher_note,
+  status,
+  position
+)
+values
+  ('Al-Qur’anul Karim', 'al-quranul-karim', 'Kalamullah', 'Al-Qur’an', 'Mushaf Al-Qur’an sebagai rujukan utama ibadah, tilawah, tadabbur, dan pembelajaran umat Islam. Pembaca ayat memakai API EQuran.', 'Al-Qur’an ditampilkan melalui pembaca ayat yang memuat teks Arab, latin, terjemah, dan audio jika tersedia dari API EQuran. Ini menjadi rujukan utama sebelum kitab-kitab pendukung.', 'Arab / Indonesia', 'Semua Jamaah', '', '', '/kitab/quran', 'EQuran API', 'Data Al-Qur’an dibaca dari layanan EQuran. Penggunaan mengikuti ketentuan layanan sumber data.', 'Gunakan untuk tilawah, tadabbur, dan rujukan ayat dalam kajian masjid.', 'published', 1),
+  ('متن الآجرومية ويليه ملحة الإعراب', 'matn-ajurumiyyah', 'Ibnu Ajurrum', 'Nahwu', 'Matan dasar ilmu nahwu untuk pemula. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Kitab dasar nahwu untuk mengenal susunan kalimat Arab, i’rab, isim, fi’il, huruf, dan kaidah awal membaca kitab gundul.', 'Arab', 'Pemula', '', 'https://www.archive.org/download/waqmamme/mamme.pdf', 'https://waqfeya.net/books/%D9%85%D8%AA%D9%86-%D8%A7%D9%84%D8%A2%D8%AC%D8%B1%D9%88%D9%85%D9%8A%D8%A9-%D9%88%D9%8A%D9%84%D9%8A%D9%87-%D9%85%D9%84%D8%AD%D8%A9-%D8%A7%D9%84%D8%A5%D8%B9%D8%B1%D8%A7%D8%A8/1888f19b510e4821bd47d552f42391fd', 'Waqfeya / Archive.org', 'Tautan diarahkan ke koleksi publik/wakaf. Website hanya menampilkan link/PDF sumber dan tidak mengklaim kepemilikan naskah.', 'Cocok sebagai pembuka kelas kitab kuning pemula sebelum masuk Fathul Qarib atau matan fiqih lain.', 'published', 2),
+  ('متن الورقات - نظم الورقات', 'matn-waraqat', 'Imam Al-Juwayni / Al-Imrithi', 'Ushul Fiqh', 'Matan ringkas ushul fiqih. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Kitab pengantar ushul fiqih yang membahas dalil, hukum syar’i, perintah, larangan, umum-khusus, ijma’, qiyas, dan cara memahami hukum.', 'Arab', 'Pemula - Menengah', '', 'https://archive.org/download/FP126991/126991.pdf', 'https://waqfeya.net/books/%D9%85%D8%AA%D9%86-%D8%A7%D9%84%D9%88%D8%B1%D9%82%D8%A7%D8%AA--%D9%86%D8%B8%D9%85-%D8%A7%D9%84%D9%88%D8%B1%D9%82%D8%A7%D8%AA-428a99922f5740669215bcce7647cae4', 'Waqfeya / Archive.org', 'Tautan memakai sumber publik/wakaf. Pengurus dapat mengganti link jika menemukan sumber resmi yang lebih sesuai.', 'Dianjurkan dipelajari bersama guru karena istilah ushul fiqih padat dan teknis.', 'published', 3),
+  ('تحفة الأطفال والمقدمة الجزرية', 'tuhfatul-athfal-jazariyyah', 'Sulaiman Al-Jamzuri / Ibn Al-Jazari', 'Tajwid', 'Matan tajwid dasar: Tuhfatul Athfal dan Muqaddimah Jazariyyah. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Rujukan dasar tajwid untuk hukum nun mati, mim mati, mad, makharijul huruf, dan pembiasaan bacaan Al-Qur’an yang benar.', 'Arab', 'Pemula', '', 'https://archive.org/download/tuhatfFP/tuhatf.pdf', 'https://waqfeya.net/books/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%AA%D8%B4%D8%AA%D9%85%D9%84-%D8%B9%D9%84%D9%89-%D8%AA%D8%AD%D9%81%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84-%D9%88%D8%A7%D9%84%D8%BA%D9%84%D9%85%D8%A7%D9%86-%D9%81%D9%8A-%D8%AA%D8%AC%D9%88%D9%8A%D8%AF-%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86-%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D8%AC%D8%B2%D8%B1%D9%8A%D8%A9-7954d8e3e29b48aca875b21558fb6f2f', 'Waqfeya / Archive.org', 'Sumber PDF berasal dari koleksi publik/wakaf. Tidak memakai PDF terjemahan penerbit berhak cipta.', 'Bagus untuk TPQ, remaja masjid, dan kelas tahsin. Praktik bacaan tetap perlu talaqqi.', 'published', 4),
+  ('متن القطر = قطر الندى وبل الصدى', 'matn-qatrun-nada', 'Ibn Hisham Al-Anshari', 'Nahwu', 'Matan nahwu ringkas karya Ibn Hisham. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Kitab nahwu level menengah untuk memperkuat pemahaman i’rab, struktur kalimat, dan kaidah bahasa Arab setelah dasar-dasar Ajurumiyyah.', 'Arab', 'Menengah', '', 'https://archive.org/download/WAQ40733/40733.pdf', 'https://waqfeya.net/books/%D9%85%D8%AA%D9%86-%D8%A7%D9%84%D9%82%D8%B7%D8%B1-%D9%82%D8%B7%D8%B1-%D8%A7%D9%84%D9%86%D8%AF%D9%89-%D9%88%D8%A8%D9%84-%D8%A7%D9%84%D8%B5%D8%AF%D9%89-6555420fd0974eb284980bebef90f224', 'Waqfeya / Archive.org', 'Tautan merujuk ke sumber publik/wakaf; pengurus dapat mengganti ke sumber resmi lain bila diperlukan.', 'Lebih cocok untuk jamaah yang sudah mengenal dasar nahwu.', 'published', 5),
+  ('شرح قطر الندى وبل الصدى', 'sharh-qatrun-nada', 'Ibn Hisham Al-Anshari', 'Nahwu', 'Syarah ilmu nahwu Qatrun Nada. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Penjelasan lebih luas atas Qatrun Nada untuk membantu santri memahami contoh, rincian i’rab, dan pembahasan nahwu lanjutan.', 'Arab', 'Menengah', '', 'https://archive.org/download/FP66094/66094.pdf', 'https://waqfeya.net/books/%D8%B4%D8%B1%D8%AD-%D9%82%D8%B7%D8%B1-%D8%A7%D9%84%D9%86%D8%AF%D9%89-%D9%88%D8%A8%D9%84-%D8%A7%D9%84%D8%B5%D8%AF%D9%89-%D8%B7-%D8%A7%D9%84%D8%A3%D9%88%D9%82%D8%A7%D9%81-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-f2872a16b1654151929d40db1ec2fe12', 'Waqfeya / Archive.org', 'Sumber PDF diarahkan ke koleksi publik/wakaf, bukan salinan komersial dari penerbit lokal.', 'Dipakai sebagai bahan pendamping bagi pengajar atau santri tingkat menengah.', 'published', 6),
+  ('المنظومة البيقونية ويليها متن نخبة الفكر', 'bayquniyyah-nukhbatul-fikar', 'Al-Bayquni / Ibn Hajar Al-Asqalani', 'Musthalah Hadis', 'Matan dasar ilmu musthalah hadis: Bayquniyyah dan Nukhbatul Fikar. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Pengantar ilmu hadis untuk mengenal istilah shahih, hasan, dhaif, sanad, matan, rawi, dan kaidah dasar penilaian riwayat.', 'Arab', 'Pemula - Menengah', '', 'https://archive.org/download/FPmnbankfk/mnbankfk.pdf', 'https://waqfeya.net/books/%D8%A7%D9%84%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9-%D8%A7%D9%84%D8%A8%D9%8A%D9%82%D9%88%D9%86%D9%8A%D8%A9-%D9%88%D9%8A%D9%84%D9%8A%D9%87%D8%A7-%D9%85%D8%AA%D9%86-%D9%86%D8%AE%D8%A8%D8%A9-%D8%A7%D9%84%D9%81%D9%83%D8%B1-7765f2750a354a8a8b9e7dafe27dfe28', 'Waqfeya / Archive.org', 'Tautan memakai koleksi publik/wakaf. Ringkasan Indonesia ditulis sebagai deskripsi umum, bukan salinan terjemahan berhak cipta.', 'Cocok untuk kelas pengantar ilmu hadis sebelum membaca kitab hadis tematik.', 'published', 7),
+  ('متن الرحبية والفوائد الجلية', 'matn-rahbiyyah', 'Al-Rahbi / Abdul Aziz bin Baz', 'Faraidh', 'Materi dasar ilmu faraidh/waris. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Kitab pengantar ilmu waris Islam yang membahas ahli waris, bagian-bagian waris, dan kaidah pembagian harta peninggalan.', 'Arab', 'Menengah', '', 'https://archive.org/download/waq33334/33334.pdf', 'https://waqfeya.net/books/%D9%85%D8%AA%D9%86-%D8%A7%D9%84%D8%B1%D8%AD%D8%A8%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D9%81%D9%88%D8%A7%D8%A6%D8%AF-%D8%A7%D9%84%D8%AC%D9%84%D9%8A%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%AD%D8%AB-%D8%A7%D9%84%D9%81%D8%B1%D8%B6%D9%8A%D8%A9-4116b73f6eed406bb26bfbc8d7f6a273', 'Waqfeya / Archive.org', 'PDF dirujuk dari sumber publik/wakaf. Untuk praktik pembagian waris, tetap perlu pendampingan ahli.', 'Dapat dipakai untuk kajian tematik keluarga dan muamalah, bukan sebagai keputusan hukum final.', 'published', 8),
+  ('متن الأخضري في العبادات', 'matn-akhdari', 'Abdul Rahman Al-Akhdari', 'Fiqih Ibadah', 'Matan ringkas fiqih ibadah. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Kitab ringkas tentang dasar ibadah, terutama thaharah dan shalat, yang cocok sebagai bahan pengantar fiqih praktis.', 'Arab', 'Pemula', '', 'https://archive.org/download/maememmaemem/maemem.pdf', 'https://waqfeya.net/books/%D9%85%D8%AA%D9%86-%D8%A7%D9%84%D8%A3%D8%AE%D8%B6%D8%B1%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF%D8%A7%D8%AA-%D8%B9%D9%84%D9%89-%D9%85%D8%B0%D9%87%D8%A8-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D9%85%D8%A7%D9%84%D9%83-477603bd010f41d4830c13c7895a621a', 'Waqfeya / Archive.org', 'Sumber PDF publik/wakaf. Ringkasan bahasa Indonesia dibuat sendiri untuk navigasi jamaah.', 'Cocok untuk kelas dasar fiqih ibadah, dengan catatan madzhab dan istilah perlu dijelaskan pengajar.', 'published', 9),
+  ('مجموع المتون الكبير', 'majmu-mutun-kabir', 'Kumpulan Ulama', 'Kumpulan Matan', 'Kumpulan besar berbagai matan dalam banyak cabang ilmu: tauhid, nahwu, tajwid, faraidh, ushul, dan lainnya. Sumber PDF berasal dari koleksi publik Al-Maktabah Al-Waqfiyyah/Archive.org.', 'Kumpulan berbagai matan ringkas dalam disiplin ilmu Islam. Cocok sebagai perpustakaan referensi untuk pengajar dan santri tingkat lanjut.', 'Arab', 'Menengah - Lanjutan', '', 'https://archive.org/download/WAQ58019/58019.pdf', 'https://waqfeya.net/books/%D9%85%D8%AC%D9%85%D9%88%D8%B9-%D8%A7%D9%84%D9%85%D8%AA%D9%88%D9%86-%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1-3287c8d11afd44cf94d97f34e8143c21', 'Waqfeya / Archive.org', 'Koleksi PDF publik/wakaf. Karena memuat banyak matan, gunakan sebagai referensi belajar bersama pengajar.', 'Lebih tepat dipakai sebagai bahan perpustakaan masjid, bukan materi tunggal untuk pemula.', 'published', 10)
+on conflict (slug) do update set
+  title = excluded.title,
+  author = excluded.author,
+  category = excluded.category,
+  description = excluded.description,
+  summary_id = excluded.summary_id,
+  language = excluded.language,
+  level = excluded.level,
+  cover_url = excluded.cover_url,
+  file_url = excluded.file_url,
+  external_url = excluded.external_url,
+  source_label = excluded.source_label,
+  license_note = excluded.license_note,
+  teacher_note = excluded.teacher_note,
+  status = excluded.status,
+  position = excluded.position,
+  updated_at = now();
+
 notify pgrst, 'reload schema';
